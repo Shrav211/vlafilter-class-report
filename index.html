@@ -103,7 +103,6 @@ tr.hl td{background:color-mix(in srgb,var(--lime) 55%,transparent)}
 .diagram line.h{stroke:var(--g);stroke-width:2.5}
 ul.p{padding-left:1.1em;margin:0 0 1em;max-width:72ch}ul.p li{margin-bottom:.45em}
 pre{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:13.5px;margin:0}
-.copyrow{display:flex;justify-content:space-between;align-items:center;margin:8px 0}
 footer{background:var(--g);color:#d6ebe2;font-size:14.5px}
 footer p{max-width:90ch}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.bar{grid-template-columns:6.5em minmax(0,1fr)}}
@@ -137,7 +136,7 @@ footer p{max-width:90ch}
 </header>
 
 <nav class="scroll" aria-label="Sections">
-  <a href="#abstract">Abstract</a><a href="#testbed">Test bed</a><a href="#exact">Exact state</a><a href="#mechanisms">Why it stalls</a><a href="#static">Static errors</a><a href="#late">Late views</a><a href="#recovery">Recovery</a><a href="#breadth">Breadth</a><a href="#hypotheses">Hypotheses</a><a href="#cite">Cite</a>
+  <a href="#abstract">Abstract</a><a href="#testbed">Test bed</a><a href="#exact">Exact state</a><a href="#mechanisms">Why it stalls</a><a href="#static">Static errors</a><a href="#late">Late views</a><a href="#recovery">Recovery</a><a href="#breadth">Breadth</a><a href="#hypotheses">Hypotheses</a>
 </nav>
 
 <main>
@@ -326,21 +325,9 @@ footer p{max-width:90ch}
   <figure class="fig"><img src="figs/frames.png" alt="Four Goal 3 frames: F2 grasps at an angle; F4 stops with a fingertip on the table; a crossing obstacle seen late is touched; the same error on a still obstacle makes the filter brake" loading="lazy" style="max-width:560px"><figcaption>Report Fig. 2, Goal 3. (a) F2 grasps the cream cheese at an angle and cannot place it. (b) F4 stops before the grasp with one fingertip on the table. (c) Crossing obstacle seen 750 ms late (red cross: filter's view, green ring: true centre); the finger touches it. (d) The same 15 cm error on a still obstacle points into the path and the filter brakes.</figcaption></figure>
 </div></section>
 
-<section class="band alt" id="cite"><div class="in">
-  <h2>Cite</h2>
-  <div class="copyrow"><span class="mute">BibTeX</span><button class="play" id="copy" type="button">Copy</button></div>
-<pre id="bib">@misc{shanmugam2026filterworld,
-  title  = {When the Filter's World Is Wrong: Imperfect State, Late Observations and
-            Recovery in Safety Filters for Vision-Language-Action Policies},
-  author = {Shanmugam, Shravan},
-  year   = {2026},
-  note   = {Class report, The University of Texas at Dallas}
-}</pre>
-</div></section>
 </main>
 
 <footer class="band"><div class="in">
-  <p>Pranav Sathyabodha Kumsi co-authored the initial course project (completed December 1, 2026), on which this work builds: the SafeLIBERO test bed, the first filters and the initial error-injection study.</p>
   <p>Videos are the runs' own front-camera recordings (one frame per logged control step, upscaled to 512 px, wrist camera inset), with overlays from the step logs: green ring, true obstacle centre; red cross, where the filter thinks it is; red border, contact. Simulation only; no real-robot claims. An AI assistant (Claude) helped write code, run experiments and draft this report and page.</p>
 </div></footer>
 
@@ -385,7 +372,6 @@ const O=[["F0 none",91,9],["F1 reject-hold",0,0,"stops every episode"],["F2 end 
 document.getElementById('oracle').innerHTML=O.map(([n,c,s,note])=>`<div class="bar"><span>${n}</span><span class="t"><span style="display:flex;align-items:center;gap:8px"><i class="c" style="width:${c}%"></i><small>${c}</small></span><span style="display:flex;align-items:center;gap:8px"><i class="s" style="width:${s}%"></i><small>${s}${note?' · '+note:''}</small></span></span></div>`).join('');
 const H=[["H1","With exact state every filter reduces collisions vs. F0.","Supported"],["H2","Collisions rise with position error, at a rate that depends on the response type.","Partly: only at 8 cm"],["H3","An error-aware margin restores safety but costs success.","Supported (F2)"],["H4","End-effector filters miss collisions by other links.","Partly: wrist rotation closes most of the gap"],["H5","Under wrong state F4's advantage over F2 shrinks.","Contradicted (bias, noise)"],["H6","Interventions lower recovery, predicted by distance from the demonstrations.","Not supported"],["H7","Reject-and-hold stays closer to the data but deadlocks more.","Not testable"],["H8","State errors add oracle-disagreement interventions that cost recovery.","Supported"],["H9","A late view of a moving obstacle fails beyond a time-matched static error.","Supported (Goal 3)"]];
 document.getElementById('hyp').innerHTML=H.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
-document.getElementById('copy').addEventListener('click',async e=>{try{await navigator.clipboard.writeText(document.getElementById('bib').textContent);e.target.textContent='Copied'}catch{e.target.textContent='Select and copy'}setTimeout(()=>e.target.textContent='Copy',1600)});
 }
 </script>
 </body>
