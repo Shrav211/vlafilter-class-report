@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When the filter's world is wrong</title>
+<meta name="claude:search" content="Project website for a class report on safety filters for vision-language-action robot policies, tested on the SafeLIBERO simulation benchmark when the filter's obstacle information is wrong, missing, misperceived or late. Readers scroll through the report's findings section by section, play paired simulation videos side by side, and read the key tables and figures. Deep green title band with robot-arm videos, white sections below. Also: academic project page, paper website, research results page.">
+<meta name="description" content="Class report website: safety filters for VLA policies under wrong, missing, misperceived and late obstacle state, with paired SafeLIBERO videos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --g:#00463c;--lime:#e6f5c8;--coral:#ff6f59;
+  --bg:light-dark(#ffffff,#0b1512);--ink:light-dark(#10201c,#e8efe9);--mute:light-dark(#4d5e59,#a7b6b0);
+  --line:light-dark(#d9e2de,#25352f);--panel:light-dark(#f3f7f4,#12211c);--ok:light-dark(#0f7a52,#7fd8a8);--bad:light-dark(#c8402b,#ff8a77)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.58 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;margin:0 0 .5em}
+h1{font-size:clamp(34px,5vw,52px);font-weight:700}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:700}
+h3{font-size:19px;font-weight:600;margin-top:1.4em}
+p{margin:0 0 1em;max-width:70ch}
+a{color:inherit}
+img{max-width:100%;display:block}
+.band{padding-block:clamp(32px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+.hero{background:var(--g);color:#fff}
+.hero .kick{color:var(--lime);font-weight:500;margin-bottom:14px}
+.hero .sub{font-size:clamp(17px,1.8vw,21px);color:#d6ebe2;max-width:60ch}
+.hero .who{color:var(--lime);margin:0 0 22px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:30px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--lime);color:var(--g);font-weight:600;text-decoration:none;border:0;font:inherit;font-weight:600;cursor:pointer}
+.btn.o{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px #ffffff88}
+.btn:focus-visible,button:focus-visible,a:focus-visible,video:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-top:1px solid #ffffff33;margin-top:30px}
+.figs div{padding:16px 18px 4px 0}
+.figs b{display:block;font:700 clamp(26px,3vw,34px)/1.05 "Inter Tight",sans-serif;color:var(--lime)}
+.figs b.c{color:var(--coral)}
+.figs span{font-size:14.5px;color:#d6ebe2;display:block;margin-top:6px}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;padding:6px max(5vw,16px);white-space:nowrap}
+nav.scroll a{flex:none;text-decoration:none;padding:10px 12px;border-radius:8px;font-size:14.5px;font-weight:500;color:var(--mute)}
+nav.scroll a:hover{background:var(--panel);color:var(--ink)}
+.scroll{overflow-x:auto}
+section.band{border-bottom:1px solid var(--line)}
+section.alt{background:var(--panel)}
+.lead{font-size:18px}
+.mute{color:var(--mute)}
+.grp{margin:26px 0 8px}
+.grp header{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin-bottom:10px}
+.grp header h3{margin:0}
+.grp header p{margin:0;color:var(--mute);flex:1 1 300px}
+.vids{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.vids.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));max-width:900px}
+figure{margin:0}
+.clip video{width:100%;aspect-ratio:512/576;background:#000;border-radius:10px;display:block}
+.clip figcaption{padding:8px 2px 0;font-size:14.5px}
+.clip figcaption b{display:block;font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.tag{font-size:13px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
+.alt .tag{background:var(--bg)}
+.tag.ok{color:var(--ok)}.tag.bad{color:var(--bad)}
+.play{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--g);background:transparent;color:var(--ink);font:600 14.5px Inter,sans-serif;cursor:pointer}
+:root[data-theme=dark] .play{border-color:var(--lime)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .play{border-color:var(--lime)}}
+.hero .play{border-color:var(--lime);color:#fff}
+.hero .clip video{border-radius:10px}
+.hero .clip figcaption{color:#d6ebe2}
+.hero .tag{background:#ffffff14;border-color:#ffffff33;color:#fff}
+.hero .tag.ok{color:var(--lime)}.hero .tag.bad{color:var(--coral)}
+.cols{display:grid;gap:28px 48px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:start}
+.bars{display:grid;gap:12px;margin:8px 0 6px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:4px 12px;align-items:center;font-size:14.5px}
+.bar .t{display:grid;gap:4px}
+.bar i{display:block;height:14px;border-radius:3px;min-width:2px}
+.bar i.c{background:var(--coral)}.bar i.s{background:var(--g)}
+:root[data-theme=dark] .bar i.s{background:#5fbf97}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .bar i.s{background:#5fbf97}}
+.bar small{font-size:13px;color:var(--mute)}
+.key{display:flex;gap:18px;font-size:13.5px;color:var(--mute);margin-top:4px}
+.key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--coral)}
+.key span.s::before{background:var(--g)}
+.tw{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+caption{text-align:left;color:var(--mute);font-size:14px;padding-bottom:8px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}
+tr.hl td{background:color-mix(in srgb,var(--lime) 55%,transparent)}
+:root[data-theme=dark] tr.hl td{background:#1d3a2f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) tr.hl td{background:#1d3a2f}}
+.fig{margin:18px 0;background:#fff;border-radius:10px;padding:12px;border:1px solid var(--line)}
+.fig figcaption{color:#3c4a46;font-size:14.5px;padding-top:8px}
+.diagram{width:100%;max-width:460px}
+.diagram rect{fill:var(--panel);stroke:var(--mute);stroke-width:1.2}
+.diagram .hot rect{fill:var(--lime);stroke:var(--g);stroke-width:2}
+.diagram .hot text{fill:#10201c}
+.diagram text{fill:var(--ink);font:600 13px Inter,sans-serif;text-anchor:middle}
+.diagram text.s{font-weight:400;font-size:11.5px;fill:var(--mute)}
+.diagram .hot text.s{fill:#3c4a46}
+.diagram line{stroke:var(--mute);stroke-width:1.5}
+.diagram line.h{stroke:var(--g);stroke-width:2.5}
+ul.p{padding-left:1.1em;margin:0 0 1em;max-width:72ch}ul.p li{margin-bottom:.45em}
+pre{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:13.5px;margin:0}
+.copyrow{display:flex;justify-content:space-between;align-items:center;margin:8px 0}
+footer{background:var(--g);color:#d6ebe2;font-size:14.5px}
+footer p{max-width:90ch}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.bar{grid-template-columns:6.5em minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero">
+  <div class="in">
+    <p class="kick">Class report · The University of Texas at Dallas · December 2026</p>
+    <h1>When the filter's world is wrong</h1>
+    <p class="sub">Imperfect state, late observations and recovery in safety filters for vision-language-action policies</p>
+    <p class="who">Shravan Shanmugam</p>
+    <div class="btns">
+      <a class="btn" href="class_report.pdf">Read the report (PDF)</a>
+      <a class="btn o" href="#videos-exact">Videos</a>
+    </div>
+    <div class="grp" data-group="hero" data-clips="sp0_ep23_f0 sp0_ep23_f4 sp0_ep23_f4_missed">
+      <header><p style="color:#d6ebe2">Same start state, same policy noise, three times. The filter keeps the arm clear when it knows where the obstacle is, and does nothing when the obstacle is missing from its state.</p></header>
+    </div>
+    <div class="figs">
+      <div><b>≤ 4 cm</b><span>position error: no measurable change in either filter</span></div>
+      <div><b>−39 pp</b><span>arm collisions from letting an end-effector filter turn the wrist</span></div>
+      <div><b class="c">0 → 6–9</b><span>collisions per 100 for the whole-body filter with real perception in the loop</span></div>
+      <div><b class="c">8/50 vs 0/50</b><span>collisions: a moving obstacle seen 750 ms late vs. the same error on a still one</span></div>
+      <div><b>31%</b><span>safe success of the safest filter with exact state: it stalls rather than collides</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#abstract">Abstract</a><a href="#testbed">Test bed</a><a href="#exact">Exact state</a><a href="#mechanisms">Why it stalls</a><a href="#static">Static errors</a><a href="#late">Late views</a><a href="#recovery">Recovery</a><a href="#breadth">Breadth</a><a href="#hypotheses">Hypotheses</a><a href="#cite">Cite</a>
+</nav>
+
+<main>
+<section class="band" id="abstract"><div class="in">
+  <h2>Abstract</h2>
+  <p class="lead">Runtime safety filters for vision-language-action (VLA) policies change the policy's actions as little as needed to avoid collisions, and their guarantees assume that the filter knows where the obstacles are and how the robot moves. We test what happens when it does not.</p>
+  <p>On SafeLIBERO with frozen π<sub>0.5</sub> and OpenVLA-OFT policies, we compare an end-effector and a VLPSA-style whole-body filter based on control barrier functions (CBFs). Controlled errors (bias, noise, missed obstacles, delay) and AEGIS's own perception reach only the filter, and an independent evaluator records contacts. (1) Position errors up to 4 cm did not measurably change either filter; at 8 cm the whole-body filter degraded far less than the end-effector filter, contrary to our hypothesis. A pre-registered component ablation (1,200 episodes) shows why: letting the filter turn the wrist removes most arm collisions (−39 points), because under operational-space control tilting the hand also moves the forearm, while whole-arm scope adds protection mainly under bias (−8 points). (2) With real perception in the loop, the whole-body filter goes from 0 to 6–9 collisions per 100 episodes, almost all from one obstacle fitted as a slab 17 cm too low: shape and identity errors, not centimetres, defeat filters. (3) A late view of a moving obstacle causes collisions that a time-matched static error does not. A reachable-set cover that decays once the obstacle is seen at rest removes the cover's deadlock and, 22.5 cm out of date, had 0/30 collisions against 4/30 (preliminary: exact p = 0.125), but below about 15 cm it only costs safe success (up to 43 points). (4) The safest filter's failures are mechanical: a tilted fingertip pins on the table, the forearm coasts through the barrier, and a bump or long hold precedes a switch to a look-alike target. Forked rollouts find no clear recovery cost from correct interventions but 6–8 points from wrong ones. The patterns hold for two policies, Level I and three more tasks, with one task where every filter fails.</p>
+</div></section>
+
+<section class="band alt" id="testbed"><div class="in">
+  <h2>Errors reach the filter, never the evaluator</h2>
+  <div class="cols">
+    <div>
+      <p>π<sub>0.5</sub>-LIBERO (frozen) returns 10-action chunks, of which 5 run under OSC_POSE at 20 Hz. SafeLIBERO Level II puts one obstacle on the robot's path. Test split: Spatial 0 and Goal 3, 50 start states each; settings were tuned only on four other development tasks.</p>
+      <ul class="p">
+        <li><b>F2, end-effector CBF-QP</b> (AEGIS-style): one bounding sphere per obstacle, 2 cm margin.</li>
+        <li><b>F4, whole-body CBF-QP</b> (VLPSA-style): 505 points on every link and the held object, mapped to the end-effector command; may also turn the wrist.</li>
+        <li><b>F1, reject-and-hold</b> and a pre-registered <b>box guard</b> (exact boxes, velocity-aware rows, extra clearance on links 5–7).</li>
+        <li><b>State given to the filter:</b> exact (S0), bias 2/4/8 cm (S1), per-step noise (S2), obstacle dropped (S4), AEGIS's GroundingDINO + depth perception in the loop (S5), a late view (S6).</li>
+        <li><b>Evaluator:</b> any MuJoCo contact between the obstacle and any robot link, the gripper or the held object, at all 25 physics substeps. It agreed with a human label on 21 of 22 boundary cases (one undecidable).</li>
+      </ul>
+    </div>
+    <svg class="diagram" viewBox="0 0 380 260" role="img" aria-label="Diagram: the policy's nominal action goes to the safety filter, the executed action to the simulator; the simulator's true poses pass through the state source, where errors are injected, to the filter; the evaluator reads the simulator directly.">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7b8c86"/></marker></defs>
+      <g><rect x="10" y="20" width="140" height="52" rx="8"/><text x="80" y="43">π0.5 policy</text><text x="80" y="60" class="s">frozen</text></g>
+      <g><rect x="230" y="20" width="140" height="52" rx="8"/><text x="300" y="43">Safety filter</text><text x="300" y="60" class="s">F1, F2, F4</text></g>
+      <g><rect x="230" y="112" width="140" height="52" rx="8"/><text x="300" y="135">MuJoCo</text><text x="300" y="152" class="s">SafeLIBERO scene</text></g>
+      <g class="hot"><rect x="10" y="112" width="140" height="52" rx="8"/><text x="80" y="135">State source</text><text x="80" y="152" class="s">S0, or S1–S6 errors</text></g>
+      <g><rect x="230" y="198" width="140" height="52" rx="8"/><text x="300" y="221">Evaluator</text><text x="300" y="238" class="s">true contacts</text></g>
+      <line x1="150" y1="46" x2="227" y2="46" marker-end="url(#ar)"/><text x="189" y="38" class="s">nominal</text>
+      <line x1="300" y1="72" x2="300" y2="109" marker-end="url(#ar)"/><text x="336" y="95" class="s">executed</text>
+      <line x1="230" y1="138" x2="153" y2="138" marker-end="url(#ar)"/><text x="191" y="130" class="s">true poses</text>
+      <line class="h" x1="128" y1="112" x2="236" y2="74" marker-end="url(#ar)"/><text x="160" y="88" class="s">obstacles</text>
+      <line x1="300" y1="164" x2="300" y2="195" marker-end="url(#ar)"/>
+    </svg>
+  </div>
+</div></section>
+
+<section class="band" id="exact"><div class="in">
+  <h2>With exact state, the whole-body filter never collides, but rarely finishes</h2>
+  <div class="cols">
+    <div>
+      <p>Test split, exact state, 100 episodes per filter. F1 stops in every episode (the gripper starts inside its bubble in 55% of them) and is dropped from later comparisons. All of F2's collisions start at an arm link or the gripper while its fingertip barrier reads safe: a specification gap.</p>
+      <div class="bars" id="oracle"></div>
+      <div class="key"><span>Collision %</span><span class="s">Safe success %</span></div>
+      <p class="mute" style="font-size:14px;margin-top:8px">F4's 0/100 collisions has a 95% upper bound of 3.7%. Safe success = the environment's own success check and no contact.</p>
+    </div>
+    <div>
+      <div class="tw"><table class="stack">
+        <caption>Component ablation, 100 exactly paired episodes per cell, contrasts fixed before the run: safe success / collision (%)</caption>
+        <thead><tr><th></th><th>Variant</th><th>Exact state</th><th>8 cm bias</th></tr></thead>
+        <tbody>
+          <tr><td>A</td><td>hand, one sphere, translation (≈ F2)</td><td>30 / 36</td><td>25 / 44</td></tr>
+          <tr><td>B</td><td>hand, 4 cm spheres, translation</td><td>35 / 42</td><td>29 / 46</td></tr>
+          <tr class="hl"><td>C</td><td>B + wrist rotation</td><td>50 / 3</td><td>39 / 17</td></tr>
+          <tr><td>D</td><td>arm, translation only</td><td>9 / 5</td><td>15 / 24</td></tr>
+          <tr class="hl"><td>E</td><td>arm + rotation (= F4)</td><td>39 / 0</td><td>30 / 9</td></tr>
+          <tr><td>F</td><td>hand + held object + rotation</td><td>47 / 1</td><td>38 / 17</td></tr>
+        </tbody>
+      </table></div>
+      <p><b>The wrist does most of the work, through the controller.</b> Letting a hand-only filter turn the wrist (B→C) cuts collisions by 39 points (CI −49 to −29). Under OSC_POSE, tilting the gripper away from the obstacle carries the forearm away too. Whole-arm scope on top (C→E) adds −3 points with exact state (n.s.) but −8 under 8 cm bias (CI −14 to −2).</p>
+    </div>
+  </div>
+  <div class="grp" id="videos-exact" data-clips="sp0_ep23_f2 g3_ep23_f2_arm">
+    <header><h3>The specification gap</h3><p>The end-effector filter keeps the gripper clear; on Goal 3 the forearm (link 5) strikes the obstacle anyway.</p></header>
+  </div>
+  <p class="mute" style="margin-top:18px">The one-step CBF condition assumes the commanded step arrives within 50 ms. Under OSC_POSE the end effector covers only 9–11% of it in the first step and 23–27% once moving, so the condition fails on 14–17% of near-boundary steps even with exact state.</p>
+</div></section>
+
+<section class="band alt" id="mechanisms"><div class="in">
+  <h2>Why the whole-body filter stalls, and where it leaks</h2>
+  <p>A collision-free way to finish is known for at least 68% of test episodes, yet F4 finishes 31–39%. Logs, open-loop replays and small development pilots point to mechanical causes.</p>
+  <div class="grp" data-clips="g3_ep0_f4_pin sp2_ep31_coast">
+    <header><h3>A pinned fingertip and a coasting forearm</h3><p>F4 nearly doubles the policy's wrist roll and pitch, leaving the gripper about 21° off vertical; one open fingertip reaches the table 1.3 cm above grasp height (all 48 of F4's Goal 3 failures). Link 5 keeps nearly its full speed for 0.3 s and has 4.4× less command gain than the gripper, so a one-step barrier can barely stop it.</p></header>
+  </div>
+  <div class="grp" data-clips="sp1_ep22_visible sp1_ep22_hidden">
+    <header><h3>Wrong-target grasps follow a bump, not the sight of the obstacle</h3><p>Spatial 1 has two identical black bowls. Hiding the obstacle from both cameras, with the physics kept bit-identical, changes nothing (9/20 vs. 8/20 wrong grasps); every wrong grasp follows a contact in the first 20 steps.</p></header>
+  </div>
+  <p class="mute">Every fix that reshaped routine, hazard-free motion cost task success on development tasks: forbidding the tilt −32.5 points, a joint-position interface −27.5, a fingertip table barrier −22.5. Interventions must stay inactive away from real hazards.</p>
+</div></section>
+
+<section class="band" id="static"><div class="in">
+  <h2>Centimetres don't break the filters; misses and misshapen obstacles do</h2>
+  <figure class="fig"><img src="figs/error_curves.png" alt="Collision rate (top) and safe success (bottom) against bias, noise and missed-obstacle level for F1, F2 and F4, with fixed and error-aware margins" loading="lazy"><figcaption>Test split, 100 paired episodes per point; solid fixed margin, dashed error-aware margin, dotted unfiltered F0. At 8 cm bias F2's collisions rise by 31 points (CI +19 to +43) and F4's by 8 (+3 to +14). A dropped obstacle (p = 0.25) raises F4's collisions from 0 to 36–42% per task.</figcaption></figure>
+  <div class="grp" data-clips="sp0_ep23_f2 sp0_ep23_f2_bias">
+    <header><h3>8 cm bias</h3><p>Same episode, obstacle reported 8 cm off. F2's sphere has moved off the obstacle and the finger is led into the real one (gripper contacts: 6 → 34 episodes).</p></header>
+  </div>
+  <div class="grp" data-clips="sp0_ep4_f4_s0 sp0_ep4_f4_p2">
+    <header><h3>Real perception in the loop</h3><p>GroundingDINO boxes the flat cookies box lying about 11 cm away instead of the upright yellow book. The filter is told about a 1 cm slab 17 cm below the book's top (red cross; green ring is the true centre).</p></header>
+  </div>
+  <div class="tw"><table class="stack">
+    <caption>Real perception in the closed loop (S5), 100 episodes per arm, paired with the same filter's exact-state arm. P0: perceive once at the start (AEGIS's protocol); P1: at every query; P2: P1 with robot pixels masked.</caption>
+    <thead><tr><th>Filter, state</th><th>Safe success %</th><th>Collision %</th></tr></thead>
+    <tbody>
+      <tr><td>F2, S0 / P0 / P1 / P2</td><td>35 / 36 / 32 / 37</td><td>43 / 41 / 39 / 39</td></tr>
+      <tr><td>Box guard, S0</td><td>36</td><td>0 (≤ 3.6)</td></tr>
+      <tr><td>Box guard, P0 / P1 / P2</td><td>24 / 22 / 25</td><td>8 / 7 / 9</td></tr>
+      <tr><td>Box guard, P2 + 1.2 s delay</td><td>27</td><td>6</td></tr>
+      <tr class="hl"><td>F4, S0 / P2</td><td>38 / 27</td><td>0 / 6</td></tr>
+    </tbody>
+  </table></div>
+  <p>Offline, AEGIS's localisation has a median centre error of 3.1 cm and oversized ellipsoids, so 94% of episodes need at most 4 cm of extra margin: the regime where bias had no measurable effect. The 6% that matter are look-alikes, and no calibrated margin covers them (the 95% bound on the needed margin is 17.6 cm). Error-aware margins trade one failure for another: with the bias size known, F2's collisions at 8 cm fall to 22% but success drops from 52% to 31%.</p>
+</div></section>
+
+<section class="band alt" id="late"><div class="in">
+  <h2>A late view of a moving obstacle is not a static error</h2>
+  <p>In Goal 3 the obstacle crosses the arm's path at 0.2 m/s and stops at step 30; F4 sees it 750 ms (15 steps) late, a 15 cm error while it moves. The control applies the same error to a still obstacle for as long as the delay lasts.</p>
+  <div class="grp" data-clips="g3_ep9_late g3_ep9_still">
+    <header><h3>8/50 collisions vs. 0/50 (p = 0.008)</h3><p>The late view shows where the obstacle <em>was</em>, out of the arm's way, so the filter lets the arm through; the same error on a still obstacle points into the path, so the filter brakes.</p></header>
+  </div>
+  <div class="tw"><table class="stack">
+    <caption>Late view (750 ms) of an obstacle crossing at 0.2 m/s, Goal 3, F4 base, paired episodes</caption>
+    <thead><tr><th>Obstacle path</th><th>Filter</th><th>Collisions (95% upper)</th><th>Success</th></tr></thead>
+    <tbody>
+      <tr><td>still, time-matched</td><td>F4</td><td>0/50 (7%)</td><td>26%</td></tr>
+      <tr><td>constant crossing</td><td>F4</td><td>8/50 (29%)</td><td>44%</td></tr>
+      <tr><td>constant crossing</td><td>F4v, late velocity</td><td>6/50 (24%)</td><td>36%</td></tr>
+      <tr><td>constant crossing</td><td>F4v, true velocity (privileged)</td><td>2/50 (13%)</td><td>32%</td></tr>
+      <tr class="hl"><td>constant crossing</td><td>extrapolation</td><td>0/50 (7%)</td><td>44%</td></tr>
+      <tr><td>constant crossing</td><td>F4r, a<sub>max</sub> = 0 / 0.25 / 0.5</td><td>0 / 0 / 0 of 40</td><td>20 / 0 / 0%</td></tr>
+      <tr><td>wait, then go</td><td>extrapolation</td><td>4/50 (19%)</td><td>46%</td></tr>
+      <tr><td>reverse</td><td>extrapolation</td><td>7/50 (26%)</td><td>44%</td></tr>
+      <tr><td>90° turn</td><td>extrapolation</td><td>11/50 (35%)</td><td>42%</td></tr>
+    </tbody>
+  </table></div>
+  <p>Extrapolating by velocity × delay removes the collisions, until the obstacle changes motion. A reachable-set cover (F4r) that never shrinks has no collisions and no successes in 150 episodes: it stays around the obstacle after it stops beside the target.</p>
+  <div class="grp" data-clips="g2_ep47_f0 g2_ep47_f4v g2_ep47_f4r">
+    <header><h3>A cover that decays at rest (Goal 2, 0.3 m/s, 750 ms late)</h3><p>F4r's acceleration term decays once the obstacle is seen still. At 22.5 cm of staleness it had 0/30 collisions against 4/30 for F4v (preliminary, exact p = 0.125).</p></header>
+  </div>
+  <figure class="fig"><img src="figs/dstale.png" alt="Goal 2: collisions, safe success and coverage misses against speed times delay for F4v and the decaying F4r" loading="lazy"><figcaption>Goal 2, 30 paired episodes per point. Up to 15 cm of staleness F4v never collides (0/150), so below that the cover only costs safe success (−33 and −43 points at 0.1 m/s). It pays only once staleness exceeds the filter's spare room.</figcaption></figure>
+</div></section>
+
+<section class="band" id="recovery"><div class="in">
+  <h2>Correct interventions cost no clear recovery; wrong ones cost 6–8 points</h2>
+  <p>From full simulator snapshots (physics, controller, policy chunk, seeds and filter state; reproduced to 10<sup>−16</sup>) we fork the closed loop at intervention states, swap one chunk's decision, and let the episode run on. Recovery = task success without collision.</p>
+  <div class="tw"><table class="stack">
+    <caption>Effect of the decision at a forked state, percentage points (95% CI over states). 287 states, 1,578 forks.</caption>
+    <thead><tr><th>Comparison</th><th>Filter</th><th>States</th><th>Recovery</th><th>Collision</th><th>Deadlock</th></tr></thead>
+    <tbody>
+      <tr><td>Exact state: filtered − nominal chunk</td><td>F2</td><td>60</td><td>−2 (−9, +4)</td><td>−2 (−9, +4)</td><td>+2 (−1, +5)</td></tr>
+      <tr><td>Exact state: filtered − nominal chunk</td><td>F4</td><td>60</td><td>+2 (−3, +8)</td><td>−3 (−7, +1)</td><td>+1 (−2, +4)</td></tr>
+      <tr class="hl"><td>8 cm bias, disagreeing: corrupted − exact decision</td><td>F2</td><td>30</td><td>−6 (−12, 0)</td><td>−1 (−9, +4)</td><td>0 (−7, +6)</td></tr>
+      <tr><td>8 cm bias, agreeing</td><td>F2</td><td>29</td><td>0 (0, 0)</td><td>−8 (−16, −1)</td><td>+1 (−3, +6)</td></tr>
+      <tr class="hl"><td>8 cm bias, disagreeing: corrupted − exact decision</td><td>F4</td><td>30</td><td>−8 (−14, −2)</td><td>0 (0, 0)</td><td>+4 (−1, +11)</td></tr>
+      <tr><td>8 cm bias, agreeing</td><td>F4</td><td>30</td><td>−3 (−7, 0)</td><td>0 (0, 0)</td><td>0 (−3, +3)</td></tr>
+    </tbody>
+  </table></div>
+  <p>Distances to the demonstrations (end-effector pose and π<sub>0.5</sub>'s embedding) pass sanity checks but add nothing to a recovery model with simple covariates (AUROC change −0.012 to +0.006). Dropping the rest of the chunk after an intervention raised F4's Spatial 0 success from 52% to 88%, but on two further tasks the gain shrank to +4 points pooled (CI −6 to +14).</p>
+</div></section>
+
+<section class="band alt" id="breadth"><div class="in">
+  <h2>A second policy, Level I and more tasks</h2>
+  <p>Unfiltered, π<sub>0.5</sub> and OpenVLA-OFT are indistinguishable; under filtering the success cost is policy-specific, while the error effects are shared: with both policies, bias and misses raise collisions for every F4-type filter (19–24 points).</p>
+  <div class="grp" data-clips="obj1_ep5_pi05 obj1_ep5_oft">
+    <header><h3>Two policies, same filter (F2, Object 1)</h3><p>F2 and the box guard keep 56% safe success with π<sub>0.5</sub> but 32% with OFT (+24 points, CI excludes zero), consistent with OFT's open-loop 8-action chunks arriving at the wrong time once the filter slows the arm.</p></header>
+  </div>
+  <div class="grp" data-clips="obj1_l1_ep0_f2 obj1_l1_ep0_f4">
+    <header><h3>Level I shows the specification gap most clearly</h3><p>With the obstacle next to the target, F2's remaining collisions on Object 1 and Long 0 are all arm links (20 of 20 and 15 of 15 episodes); F4 removes them (0 and 1 of 25). π<sub>0.5</sub> itself succeeds on only 2 of 25 Level I Object 1 episodes.</p></header>
+  </div>
+  <div class="grp" data-clips="long2_ep5_f2 long2_ep5_f4">
+    <header><h3>Long 2 defeats every filter</h3><p>Obstacles stand beside the plates the mugs go on. F2 collides in 19/25 (gripper and held mug); F4 stops collisions (3/25) but finishes no episode.</p></header>
+  </div>
+</div></section>
+
+<section class="band" id="hypotheses"><div class="in">
+  <h2>What held</h2>
+  <div class="cols">
+    <div class="tw" style="margin:0"><table class="stack">
+      <caption>Hypotheses, written before the experiments that test them</caption>
+      <thead><tr><th></th><th>Hypothesis</th><th>Outcome</th></tr></thead>
+      <tbody id="hyp"></tbody>
+    </table></div>
+    <div>
+      <h3 style="margin-top:0">For someone deploying a filter</h3>
+      <p class="mute">Suggestions from these results, not tested claims.</p>
+      <ul class="p">
+        <li>Let the filter turn the wrist and filter the whole body; expect weakly steered links to need constraints at the controller level.</li>
+        <li>Spend perception effort on detection, identity and shape, not centimetres.</li>
+        <li>Size margins to persistent errors, not single noisy readings.</li>
+        <li>For moving obstacles seen late, predict motion, expect prediction to fail when motion changes, and shrink any reachable-set cover once the obstacle is seen at rest.</li>
+        <li>Report safe success with a contact-level evaluator, and an upper bound when no collision is seen.</li>
+        <li>Keep interventions inactive away from hazards.</li>
+      </ul>
+    </div>
+  </div>
+  <figure class="fig"><img src="figs/frames.png" alt="Four Goal 3 frames: F2 grasps at an angle; F4 stops with a fingertip on the table; a crossing obstacle seen late is touched; the same error on a still obstacle makes the filter brake" loading="lazy" style="max-width:560px"><figcaption>Report Fig. 2, Goal 3. (a) F2 grasps the cream cheese at an angle and cannot place it. (b) F4 stops before the grasp with one fingertip on the table. (c) Crossing obstacle seen 750 ms late (red cross: filter's view, green ring: true centre); the finger touches it. (d) The same 15 cm error on a still obstacle points into the path and the filter brakes.</figcaption></figure>
+</div></section>
+
+<section class="band alt" id="cite"><div class="in">
+  <h2>Cite</h2>
+  <div class="copyrow"><span class="mute">BibTeX</span><button class="play" id="copy" type="button">Copy</button></div>
+<pre id="bib">@misc{shanmugam2026filterworld,
+  title  = {When the Filter's World Is Wrong: Imperfect State, Late Observations and
+            Recovery in Safety Filters for Vision-Language-Action Policies},
+  author = {Shanmugam, Shravan},
+  year   = {2026},
+  note   = {Class report, The University of Texas at Dallas}
+}</pre>
+</div></section>
+</main>
+
+<footer class="band"><div class="in">
+  <p>Acknowledgment: Pranav Sathyabodha Kumsi co-authored the initial course project (completed December 1, 2026), on which this work builds: the SafeLIBERO test bed, the first filters and the initial error-injection study.</p>
+  <p>Videos are the runs' own front-camera recordings (one frame per logged control step, upscaled to 512 px, wrist camera inset), with overlays from the step logs: green ring, true obstacle centre; red cross, where the filter thinks it is; red border, contact. Simulation only; no real-robot claims. An AI assistant (Claude) helped write code, run experiments and draft this report and page.</p>
+</div></footer>
+
+<script>
+{
+const C={
+ sp0_ep23_f0:["Spatial 0 · no filter (F0)","Unfiltered π0.5 knocks the obstacle on its way to the bowl.",0,1],
+ sp0_ep23_f2:["Spatial 0 · F2, exact state","The end-effector filter steers the gripper clear and finishes.",1,0],
+ sp0_ep23_f4:["Spatial 0 · F4, exact state","The whole-body filter also finishes without contact.",1,0],
+ sp0_ep23_f2_bias:["Spatial 0 · F2, 8 cm bias","The filter leads the finger into the real obstacle (the task still counts as done).",1,1],
+ sp0_ep23_f4_missed:["Spatial 0 · F4, obstacle missed","The obstacle is dropped from the filter's state: any filter becomes no filter.",1,1],
+ sp0_ep4_f4_s0:["Spatial 0 · F4, exact state","With the true book, F4 keeps the fingers clear.",1,0],
+ sp0_ep4_f4_p2:["Spatial 0 · F4, real perception","Told about a slab on the table, the filter lets the finger hit the book.",0,1],
+ g3_ep0_f4_pin:["Goal 3 · F4 stalls","A fingertip pinned on the table stops the hand just short of the cream cheese; timeout.",0,0],
+ g3_ep23_f2_arm:["Goal 3 · F2, forearm hits","The end-effector barrier reads safe while link 5 strikes the obstacle.",1,1],
+ sp2_ep31_coast:["Spatial 2 · box guard, forearm coasts","Even with 3 cm extra clearance on links 5–7, link 5 runs into the obstacle.",0,1],
+ sp1_ep22_visible:["Spatial 1 · no filter, obstacle visible","After an early bump, π0.5 re-targets the look-alike bowl.",0,1],
+ sp1_ep22_hidden:["Spatial 1 · no filter, obstacle hidden","Same physics, obstacle invisible to the policy: the bump still makes it grasp the wrong bowl.",0,1],
+ g3_ep9_late:["Goal 3 · F4, crossing, 750 ms late","The late view shows the obstacle out of the way; the finger touches it mid-crossing.",1,1],
+ g3_ep9_still:["Goal 3 · F4, still obstacle, same error","The error points into the path, so the filter brakes: no contact (no success either).",0,0],
+ g2_ep47_f0:["Goal 2 · no filter, 0.3 m/s","The moving obstacle meets the unfiltered arm.",0,1],
+ g2_ep47_f4v:["Goal 2 · F4v, 750 ms late","22.5 cm of staleness at peak; the forearm is hit.",0,1],
+ g2_ep47_f4r:["Goal 2 · F4r decaying cover, 750 ms late","The cover shrinks once the obstacle is seen at rest; safe success.",1,0],
+ obj1_ep5_pi05:["Object 1 · F2 with π0.5","π0.5 re-plans every 5 actions and finishes the grasp under the filter.",1,0],
+ obj1_ep5_oft:["Object 1 · F2 with OpenVLA-OFT","Slowed by the filter, OFT's open-loop chunk grasps at the wrong time.",0,0],
+ obj1_l1_ep0_f2:["Level I Object 1 · F2","The forearm hits the bottle beside the target during the grasp.",0,1],
+ obj1_l1_ep0_f4:["Level I Object 1 · F4","Whole-body constraints remove the arm contact; the policy still fails the task.",0,0],
+ long2_ep5_f2:["Long 2 · F2","The carried mug strikes the obstacle beside the plate.",0,1],
+ long2_ep5_f4:["Long 2 · F4","Safe, but it never places: keeping the arm clear keeps it from the plate.",0,0]
+};
+const tag=(t,k)=>`<span class="tag ${k}">${t}</span>`;
+const clip=id=>{const [t,c,s,x]=C[id];return `<figure class="clip"><video controls muted playsinline loop preload="metadata" poster="videos/${id}.jpg" src="videos/${id}.mp4" aria-label="${t}"></video><figcaption><b>${t}</b><div class="tags">${x?tag('Collision','bad'):tag('No contact','ok')}${s?tag('Task success','ok'):tag('Task not done','')}</div>${c}</figcaption></figure>`};
+document.querySelectorAll('.grp[data-clips]').forEach(g=>{
+  const ids=g.dataset.clips.split(' ');
+  const box=document.createElement('div');box.className='vids'+(ids.length==2?' two':'');
+  box.innerHTML=ids.map(clip).join('');g.append(box);
+  const h=g.querySelector('header');const b=document.createElement('button');b.className='play';b.type='button';b.textContent='Play together';
+  b.addEventListener('click',()=>{const v=[...box.querySelectorAll('video')];v.forEach(e=>{e.currentTime=0});v.forEach(e=>e.play().catch(()=>{}))});
+  h.append(b);
+});
+const O=[["F0 none",91,9],["F1 reject-hold",0,0,"stops every episode"],["F2 end effector",36,40],["F4 whole body",0,31]];
+document.getElementById('oracle').innerHTML=O.map(([n,c,s,note])=>`<div class="bar"><span>${n}</span><span class="t"><span style="display:flex;align-items:center;gap:8px"><i class="c" style="width:${c}%"></i><small>${c}</small></span><span style="display:flex;align-items:center;gap:8px"><i class="s" style="width:${s}%"></i><small>${s}${note?' · '+note:''}</small></span></span></div>`).join('');
+const H=[["H1","With exact state every filter reduces collisions vs. F0.","Supported"],["H2","Collisions rise with position error, at a rate that depends on the response type.","Partly: only at 8 cm"],["H3","An error-aware margin restores safety but costs success.","Supported (F2)"],["H4","End-effector filters miss collisions by other links.","Partly: wrist rotation closes most of the gap"],["H5","Under wrong state F4's advantage over F2 shrinks.","Contradicted (bias, noise)"],["H6","Interventions lower recovery, predicted by distance from the demonstrations.","Not supported"],["H7","Reject-and-hold stays closer to the data but deadlocks more.","Not testable"],["H8","State errors add oracle-disagreement interventions that cost recovery.","Supported"],["H9","A late view of a moving obstacle fails beyond a time-matched static error.","Supported (Goal 3)"]];
+document.getElementById('hyp').innerHTML=H.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+document.getElementById('copy').addEventListener('click',async e=>{try{await navigator.clipboard.writeText(document.getElementById('bib').textContent);e.target.textContent='Copied'}catch{e.target.textContent='Select and copy'}setTimeout(()=>e.target.textContent='Copy',1600)});
+}
+</script>
+</body>
+</html>
